@@ -2,120 +2,7 @@ import { getSupabase } from "../api/supabase.js";
 
 
 // ==========================================
-// РЕГИСТРАЦИЯ
-// ==========================================
-
-export async function register(email, password, nickname) {
-    const db = await getSupabase();
-
-    const cleanNickname = nickname.trim();
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]{3,32}$/.test(cleanNickname)) {
-        throw new Error(
-            "Псевдоним должен содержать от 3 до 32 символов"
-        );
-    }
-
-    if (password.length < 8) {
-        throw new Error(
-            "Пароль должен содержать минимум 8 символов"
-        );
-    }
-
-    const { data, error } = await db.auth.signUp({
-        email: cleanEmail,
-        password: password,
-
-        options: {
-            data: {
-                nickname: cleanNickname
-            }
-        }
-    });
-
-    if (error) {
-        if (
-            error.code === "user_already_exists" ||
-            error.message.includes("already registered")
-        ) {
-            throw new Error(
-                "Пользователь с такой почтой уже существует"
-            );
-        }
-
-        throw error;
-    }
-
-    if (!data.session) {
-        throw new Error(
-            "Для входа требуется подтверждение электронной почты"
-        );
-    }
-
-    try {
-        await createProfile(cleanNickname);
-    } catch (profileError) {
-        console.error(
-            "Ошибка создания профиля:",
-            profileError
-        );
-    }
-
-    return data;
-}
-
-
-// ==========================================
-// ВХОД В АККАУНТ
-// ==========================================
-
-export async function login(email, password) {
-    const db = await getSupabase();
-
-    const { data, error } =
-        await db.auth.signInWithPassword({
-            email: email.trim().toLowerCase(),
-            password: password
-        });
-
-    if (error) {
-        if (error.code === "invalid_credentials") {
-            throw new Error(
-                "Неверная почта или пароль"
-            );
-        }
-
-        if (error.code === "email_not_confirmed") {
-            throw new Error(
-                "Электронная почта не подтверждена"
-            );
-        }
-
-        throw error;
-    }
-
-    return data;
-}
-
-
-// ==========================================
-// ВЫХОД ИЗ АККАУНТА
-// ==========================================
-
-export async function logout() {
-    const db = await getSupabase();
-
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-        throw error;
-    }
-}
-
-
-// ==========================================
-// ПОЛУЧЕНИЕ ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ
+// ПОЛУЧЕНИЕ АВТОРИЗОВАННОГО ПОЛЬЗОВАТЕЛЯ
 // ==========================================
 
 export async function getCurrentUser() {
@@ -133,17 +20,17 @@ export async function getCurrentUser() {
 
 
 // ==========================================
-// ПОЛУЧЕНИЕ ПРОФИЛЯ АВТОРА
+// ПОЛУЧЕНИЕ ПРОФИЛЯ
 // ==========================================
 
 export async function getProfile() {
+    const db = await getSupabase();
+
     const user = await getCurrentUser();
 
     if (!user) {
         return null;
     }
-
-    const db = await getSupabase();
 
     const { data, error } = await db
         .from("profiles")
@@ -158,6 +45,11 @@ export async function getProfile() {
         .maybeSingle();
 
     if (error) {
+        console.error(
+            "[Archive] Ошибка получения профиля:",
+            error.message
+        );
+
         throw error;
     }
 
@@ -166,21 +58,56 @@ export async function getProfile() {
 
 
 // ==========================================
-// СОЗДАНИЕ ПРОФИЛЯ АВТОРА
+// СОЗДАНИЕ ПРОФИЛЯ
 // ==========================================
 
 export async function createProfile(nickname) {
     const db = await getSupabase();
 
-    const { data: authData, error: authError } =
-        await db.auth.getUser();
+    const user = await getCurrentUser();
 
-    if (authError || !authData.user) {
+    if (!user) {
         throw new Error(
-            "Необходимо войти в аккаунт"
+            "Сначала необходимо войти в аккаунт"
         );
     }
 
+    const cleanNickname = nickname.trim();
+
+    if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]{3,32}$/.test(cleanNickname)) {
+        throw new Error(
+            "Ник должен содержать от 3 до 32 символов"
+        );
+    }
+
+    const { data, error } = await db.rpc(
+        "create_author_profile",
+        {
+            p_nickname: cleanNickname
+        }
+    );
+
+    if (error) {
+        console.error(
+            "[Archive] Ошибка создания профиля:",
+            error.message
+        );
+
+        throw new Error(error.message);
+    }
+
+    return data;
+}
+
+
+// ==========================================
+// РЕГИСТРАЦИЯ
+// ==========================================
+
+export async function register(email, password, nickname) {
+    const db = await getSupabase();
+
+    const cleanEmail = email.trim().toLowerCase();
     const cleanNickname = nickname.trim();
 
     if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]{3,32}$/.test(cleanNickname)) {
@@ -189,24 +116,97 @@ export async function createProfile(nickname) {
         );
     }
 
-    const { data, error } = await db
-        .from("profiles")
-        .insert({
-            id: authData.user.id,
-            nickname: cleanNickname
-        })
-        .select()
-        .single();
+    if (password.length < 8) {
+        throw new Error(
+            "Пароль должен содержать минимум 8 символов"
+        );
+    }
+
+    const { data, error } =
+        await db.auth.signUp({
+            email: cleanEmail,
+            password,
+
+            options: {
+                data: {
+                    nickname: cleanNickname
+                }
+            }
+        });
 
     if (error) {
-        if (error.code === "23505") {
+        if (error.code === "user_already_exists") {
             throw new Error(
-                "Этот псевдоним уже занят"
+                "Аккаунт с такой почтой уже существует"
             );
         }
 
         throw error;
     }
 
+    if (!data.session) {
+        throw new Error(
+            "Аккаунт создан, но автоматический вход не выполнен. Проверьте настройки подтверждения почты."
+        );
+    }
+
+    try {
+        await createProfile(cleanNickname);
+
+    } catch (error) {
+        throw new Error(
+            "Аккаунт создан. Откройте профиль для завершения регистрации. " +
+            error.message
+        );
+    }
+
     return data;
+}
+
+
+// ==========================================
+// ВХОД
+// ==========================================
+
+export async function login(email, password) {
+    const db = await getSupabase();
+
+    const { data, error } =
+        await db.auth.signInWithPassword({
+            email: email.trim().toLowerCase(),
+            password
+        });
+
+    if (error) {
+        if (error.code === "invalid_credentials") {
+            throw new Error(
+                "Неверная почта или пароль"
+            );
+        }
+
+        throw error;
+    }
+
+    if (!data.session) {
+        throw new Error(
+            "Не удалось выполнить вход"
+        );
+    }
+
+    return data;
+}
+
+
+// ==========================================
+// ВЫХОД
+// ==========================================
+
+export async function logout() {
+    const db = await getSupabase();
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        throw error;
+    }
 }

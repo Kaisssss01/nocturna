@@ -173,10 +173,18 @@ async function renderRoute() {
     } catch (error) {
         console.error(error);
 
-        notify(
-            "Ошибка открытия страницы или сохранения данных",
-            "error"
-        );
+        console.error("[Archive] Ошибка приложения");
+
+console.error("Сообщение:", error.message);
+console.error("Код:", error.code);
+console.error("Описание:", error.details);
+console.error("Подсказка:", error.hint);
+
+notify(
+    error.message ||
+    "Неизвестная ошибка приложения",
+    "error"
+);
     } finally {
         rendering = false;
 
