@@ -151,3 +151,176 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+/* ==========================================
+   ПУБЛИКАЦИЯ ЛИЧНОСТИ
+========================================== */
+
+#publish-person {
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 54px;
+
+    padding: 14px 30px;
+
+    background: color-mix(
+        in srgb,
+        var(--accent) 16%,
+        var(--surface)
+    );
+
+    color: var(--bright);
+
+    border: 1px solid var(--accent);
+
+    font-weight: 500;
+
+    letter-spacing: 0.04em;
+
+    opacity: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 300ms ease,
+        box-shadow 300ms ease,
+        transform 300ms ease,
+        border-color 300ms ease;
+}
+
+
+#publish-person:not(:disabled):hover {
+    background: color-mix(
+        in srgb,
+        var(--accent) 28%,
+        var(--surface)
+    );
+
+    border-color: var(--bright);
+
+    box-shadow:
+        0 0 24px var(--glow),
+        inset 0 0 18px var(--glow);
+
+    transform: translateY(-2px);
+}
+
+
+#publish-person:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+
+#publish-person:disabled {
+    opacity: 0.55;
+
+    cursor: wait;
+
+    transform: none;
+}
+
+
+/* ==========================================
+   СТАТУС ПУБЛИКАЦИИ
+========================================== */
+
+.publication-status {
+    display: block;
+
+    margin-top: 24px;
+    margin-bottom: 20px;
+
+    padding: 16px 20px;
+
+    border-left: 2px solid var(--line);
+
+    background: color-mix(
+        in srgb,
+        var(--surface) 70%,
+        transparent
+    );
+
+    color: var(--muted);
+
+    font-size: 0.88em;
+
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+
+.publication-status.local {
+    color: var(--muted);
+
+    border-left-color: var(--line);
+}
+
+
+.publication-status.success {
+    color: var(--success);
+
+    border-left-color: var(--success);
+}
+
+
+.publication-status.error {
+    color: var(--danger);
+
+    border-left-color: var(--danger);
+
+    background: #9b252510;
+}
+
+
+.publication-status.loading {
+    color: var(--accent);
+
+    border-left-color: var(--accent);
+
+    animation: publication-pulse 1.8s ease-in-out infinite;
+}
+
+
+@keyframes publication-pulse {
+    0%, 100% {
+        opacity: 0.65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+
+/* ==========================================
+   ТЕЛЕФОН
+========================================== */
+
+html[data-device="mobile"] #publish-person {
+    width: 100%;
+
+    min-height: 58px;
+
+    padding: 14px 20px;
+}
+
+
+html[data-device="mobile"] .writer-tools .button-row {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 18px;
+}
+
+
+html[data-device="mobile"] .writer-tools .button {
+    width: 100%;
+}

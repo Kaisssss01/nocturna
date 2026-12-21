@@ -522,101 +522,397 @@ export async function renderEditor(navigate, id) {
         exportJSON(person);
     };
 
+        // ==========================================
+    // ПРЕДПРОСМОТР ЛИЧНОСТИ
+    // ==========================================
+
     document.getElementById("preview-person").onclick = () => {
         navigate("reader", person.id);
     };
 
+
+    // ==========================================
+    // ОТОБРАЖЕНИЕ РАЗДЕЛОВ
+    // ==========================================
+
     drawSections();
 
-    const onVisibility = () => {
-        const publishButton =
-    document.getElementById("publish-person");
 
-publishButton.onclick = async () => {
-    if (!person.name.trim()) {
-        notify("Введите имя личности", "error");
-        return;
+    // ==========================================
+    // НАСТРОЙКА КНОПКИ ПУБЛИКАЦИИ
+    // ==========================================
+
+    const publishButton =
+        document.getElementById("publish-person");
+
+    let isPublishing = false;
+
+    if (!publishButton) {
+        throw new Error(
+            "Кнопка публикации не найдена в редакторе"
+        );
     }
 
-    const message = prompt(
-        "Описание коммита:",
-        person.cloudId
-            ? "Обновление личности"
-            : "Первая публикация личности"
-    );
+    publishButton.disabled = false;
 
-    if (!message?.trim()) {
-        return;
+    publishButton.type = "button";
+
+
+    // ==========================================
+    // СТАТУС ПУБЛИКАЦИИ
+    // ==========================================
+
+    const publicationStatus = document.createElement("p");
+
+    publicationStatus.className = "publication-status";
+
+    publicationStatus.setAttribute("role", "status");
+
+    publicationStatus.setAttribute("aria-live", "polite");
+
+    publishButton.parentElement.after(publicationStatus);
+
+
+    function setPublicationStatus(message, type = "") {
+        publicationStatus.textContent = message;
+
+        publicationStatus.className =
+            `publication-status ${type}`;
     }
 
-    if (message.trim().length > 500) {
-        notify(
-            "Описание не должно превышать 500 символов",
-            "error"
-        );
 
-        return;
-    }
+    function updatePublishButton() {
+        if (isPublishing) {
+            publishButton.disabled = true;
+            publishButton.textContent = "Публикация…";
 
-    const approved = confirm(
-        "Имя личности и все текстовые разделы станут " +
-        "публичными, включая историю версий. " +
-        "Не публикуйте личные данные. " +
-        "Портрет пока останется локальным. Продолжить?"
-    );
+            return;
+        }
 
-    if (!approved) {
-        return;
-    }
-
-    publishButton.disabled = true;
-
-    const publishingVersion = editVersion;
-
-    try {
-        await persist();
-
-        publishButton.textContent = "Публикация…";
-
-        const result = await publishPersonality(
-            structuredClone(person),
-            message.trim()
-        );
-
-        person.cloudId = result.id;
-        person.cloudVersion = result.version;
-        person.cloudAuthorId = result.authorId;
-
-        person.author = result.nickname;
-
-        person.status = editVersion === publishingVersion
-            ? "saved"
-            : "draft";
-
-        await persist();
-
-        notify(
-            `Опубликовано! Версия №${result.version}`
-        );
-
-    } catch (error) {
-        console.error(error);
-
-        notify(
-            error.message || "Ошибка публикации",
-            "error"
-        );
-
-    } finally {
         publishButton.disabled = false;
 
         publishButton.textContent = person.cloudId
             ? "Опубликовать изменения"
             : "Опубликовать личность";
     }
-};
+
+
+    if (person.cloudId) {
+        setPublicationStatus(
+            `Опубликованная версия: №${person.cloudVersion || 1}`,
+            "success"
+        );
+    } else {
+        setPublicationStatus(
+            "Личность пока хранится только на этом устройстве.",
+            "local"
+        );
+    }
+
+    updatePublishButton();
+
+
+    // ==========================================
+    // ПУБЛИКАЦИЯ ЛИЧНОСТИ В SUPABASE
+    // ==========================================
+
+    publishButton.onclick = async () => {
+        console.log(
+            "[Archive] Нажата кнопка публикации"
+        );
+
+        if (isPublishing) {
+            return;
+        }
+
+        if (!person.name || !person.name.trim()) {
+            notify(
+                "Введите имя личности",
+                "error"
+            );
+
+            setPublicationStatus(
+                "Необходимо указать имя личности.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (!navigator.onLine) {
+            notify(
+                "Нет подключения к интернету",
+                "error"
+            );
+
+            setPublicationStatus(
+                "Публикация недоступна без интернета.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // ======================================
+        // ОПИСАНИЕ КОММИТА
+        // ======================================
+
+        const message = prompt(
+            "Введите описание изменений:",
+            person.cloudId
+                ? "Обновление личности"
+                : "Первая публикация личности"
+        );
+
+        if (message === null) {
+            return;
+        }
+
+        if (!message.trim()) {
+            notify(
+                "Введите описание изменений",
+                "error"
+            );
+
+            return;
+        }
+
+        if (message.trim().length > 500) {
+            notify(
+                "Максимальная длина описания — 500 символов",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // ======================================
+        // ПОДТВЕРЖДЕНИЕ
+        // ======================================
+
+        const approved = confirm(
+            `Опубликовать личность «${person.name}»?\n\n` +
+
+            "После публикации другие пользователи " +
+            "смогут прочитать её анкету и историю изменений.\n\n" +
+
+            "Не публикуйте конфиденциальные данные.\n\n" +
+
+            "Портрет пока останется локальным."
+        );
+
+        if (!approved) {
+            return;
+        }
+
+
+        // ======================================
+        // НАЧАЛО ПУБЛИКАЦИИ
+        // ======================================
+
+        isPublishing = true;
+
+        updatePublishButton();
+
+        const publishingVersion = editVersion;
+
+        const snapshot = structuredClone(person);
+
+        let serverPublished = false;
+
+        const warningTimer = setTimeout(() => {
+            if (isPublishing) {
+                setPublicationStatus(
+                    "Сервер отвечает дольше обычного. " +
+                    "Не закрывайте страницу.",
+                    "loading"
+                );
+            }
+        }, 12000);
+
+
+        try {
+            // Сначала сохраняем локальную копию
+
+            setPublicationStatus(
+                "Сохранение локальной копии…",
+                "loading"
+            );
+
+            await persist();
+
+            console.log(
+                "[Archive] Локальная копия сохранена"
+            );
+
+
+            // Отправляем данные на сервер
+
+            setPublicationStatus(
+                "Отправка личности в общий архив…",
+                "loading"
+            );
+
+            const result = await publishPersonality(
+                snapshot,
+                message.trim()
+            );
+
+            serverPublished = true;
+
+            console.log(
+                "[Archive] Публикация успешна. Версия:",
+                result.version
+            );
+
+
+            // ==================================
+            // СОХРАНЯЕМ ДАННЫЕ ПУБЛИКАЦИИ
+            // ==================================
+
+            person.cloudId = result.id;
+
+            person.cloudVersion = result.version;
+
+            person.cloudAuthorId = result.authorId;
+
+            person.author = result.nickname;
+
+            person.status =
+                editVersion === publishingVersion
+                    ? "saved"
+                    : "draft";
+
+            await persist();
+
+
+            // ==================================
+            // ОБНОВЛЯЕМ ИНТЕРФЕЙС
+            // ==================================
+
+            const authorElement = app.querySelector(
+                ".writer-document > .muted"
+            );
+
+            if (authorElement) {
+                authorElement.textContent =
+                    `Автор: ${result.nickname}`;
+            }
+
+            setPublicationStatus(
+                editVersion === publishingVersion
+                    ? `✓ Опубликовано в общем архиве. Версия №${result.version}`
+                    : `✓ Версия №${result.version} опубликована. Есть новые локальные изменения.`,
+                "success"
+            );
+
+            notify(
+                `Личность опубликована! Версия №${result.version}`
+            );
+
+
+            // Кнопка перехода к опубликованной личности
+
+            let openPublished = document.getElementById(
+                "open-published-person"
+            );
+
+            if (!openPublished) {
+                openPublished = document.createElement("button");
+
+                openPublished.id = "open-published-person";
+
+                openPublished.type = "button";
+
+                openPublished.className = "button";
+
+                openPublished.textContent =
+                    "Открыть в общем архиве";
+
+                publicationStatus.after(openPublished);
+            }
+
+            openPublished.onclick = () => {
+                navigate("published", person.cloudId);
+            };
+
+
+        } catch (error) {
+            console.error(
+                "[Archive] Ошибка публикации:",
+                error
+            );
+
+            let errorMessage =
+                error.message || "Неизвестная ошибка";
+
+            if (serverPublished) {
+                errorMessage =
+                    "Сервер принял публикацию, но возникла " +
+                    "ошибка локального сохранения. " +
+                    "Проверьте общий архив перед повторной отправкой.";
+
+            } else if (error.code === "42501") {
+                errorMessage =
+                    "Недостаточно прав доступа. " +
+                    "Проверьте авторизацию и настройки Supabase.";
+
+            } else if (error.code === "PGRST202") {
+                errorMessage =
+                    "Серверная функция публикации не найдена. " +
+                    "Проверьте SQL-функцию publish_personality.";
+
+            } else if (error.code === "PGRST205") {
+                errorMessage =
+                    "Не найдена необходимая таблица Supabase.";
+
+            } else if (error.code === "23505") {
+                errorMessage =
+                    "Такая запись или версия уже существует.";
+
+            } else if (
+                errorMessage.includes("Failed to fetch")
+            ) {
+                errorMessage =
+                    "Не удалось подключиться к серверу Supabase.";
+            }
+
+            setPublicationStatus(
+                `Ошибка: ${errorMessage}`,
+                "error"
+            );
+
+            notify(errorMessage, "error");
+
+
+        } finally {
+            clearTimeout(warningTimer);
+
+            isPublishing = false;
+
+            updatePublishButton();
+
+            console.log(
+                "[Archive] Обработчик публикации завершён"
+            );
+        }
+    };
+
+
+    // ==========================================
+    // АВТОСОХРАНЕНИЕ ПРИ СМЕНЕ ВКЛАДКИ
+    // ==========================================
+
+    const onVisibility = () => {
         if (document.visibilityState === "hidden") {
-            persist().catch(() => {});
+            persist().catch(error => {
+                console.error(
+                    "[Archive] Ошибка автосохранения:",
+                    error
+                );
+            });
         }
     };
 
@@ -625,7 +921,27 @@ publishButton.onclick = async () => {
         onVisibility
     );
 
+
+    // ==========================================
+    // ИНИЦИАЛИЗАЦИЯ РЕДАКТОРА ЗАВЕРШЕНА
+    // ==========================================
+
+    console.log(
+        "[Archive] Редактор личности загружен"
+    );
+
+    console.log(
+        "[Archive] Кнопка публикации подключена"
+    );
+
+
+    // ==========================================
+    // ВЫХОД ИЗ РЕДАКТОРА
+    // ==========================================
+
     return async function cleanup() {
+        clearTimeout(saveTimer);
+
         await persist();
 
         document.removeEventListener(
