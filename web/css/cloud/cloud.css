@@ -78,3 +78,110 @@ html[data-device="mobile"] .cloud-history {
 
     margin-top: 40px;
 }
+/* =========================================
+   DELETE BUTTONS
+========================================= */
+
+.delete-action {
+    color: var(--danger);
+
+    transition:
+        color 250ms ease,
+        text-shadow 250ms ease;
+}
+
+.delete-action:hover {
+    color: #ed7979;
+
+    text-shadow:
+        0 0 12px #c8373750;
+}
+
+.button.danger {
+    color: var(--danger);
+
+    border-color: #923e3e;
+
+    background: #751c1c12;
+}
+
+.button.danger:hover {
+    color: var(--danger);
+
+    border-color: #cc5555;
+
+    background: #a3222225;
+
+    box-shadow:
+        inset 0 0 20px #aa22221a,
+        0 0 18px #aa22221a;
+}
+
+
+/* =========================================
+   ARCHIVE ERRORS
+========================================= */
+
+.archive-error {
+    max-width: 750px;
+
+    margin: 60px auto;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 28px;
+
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+.archive-error h2 {
+    color: var(--danger);
+
+    font-size: 32px;
+}
+
+.archive-error p {
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   LOADING ANIMATION
+========================================= */
+
+.archive-loader {
+    margin-bottom: 36px;
+
+    color: var(--accent);
+
+    font-size: 65px;
+
+    animation:
+        archive-pulse 2s ease-in-out infinite;
+}
+
+@keyframes archive-pulse {
+    0% {
+        opacity: 0.35;
+
+        transform: scale(0.95);
+    }
+
+    50% {
+        opacity: 1;
+
+        transform: scale(1.04);
+
+        text-shadow:
+            0 0 35px var(--glow);
+    }
+
+    100% {
+        opacity: 0.35;
+
+        transform: scale(0.95);
+    }
+}

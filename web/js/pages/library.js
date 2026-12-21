@@ -7,7 +7,8 @@ import {
 } from "../core/ui.js";
 
 import {
-    getPersons
+    getPersons,
+    deletePerson
 } from "../storage/database.js";
 
 export async function renderLibrary(
@@ -133,7 +134,12 @@ export async function renderLibrary(
                             >
                                 Редактировать
                             </button>
-
+                            <button
+                                class="delete-action"
+                                data-delete-local="${esc(person.id)}"
+                            >
+                                    Удалить
+                            </button>
                         </div>
 
                     </article>
@@ -141,7 +147,55 @@ export async function renderLibrary(
 
             </div>
         `;
+        results.querySelectorAll("[data-delete-local]")
+    .forEach(button => {
+        button.onclick = async () => {
+            const id = button.dataset.deleteLocal;
 
+            const person = persons.find(
+                item => item.id === id
+            );
+
+            if (!person) {
+                return;
+            }
+
+            const confirmed = confirm(
+                `Удалить локальную запись «${person.name}»?\n\n` +
+                "Локальная история изменений будет удалена.\n" +
+                "Опубликованная версия останется в общем архиве."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                await deletePerson(id);
+
+                const index = persons.findIndex(
+                    item => item.id === id
+                );
+
+                if (index !== -1) {
+                    persons.splice(index, 1);
+                }
+
+                draw(
+                    document.getElementById(
+                        "archive-search"
+                    ).value
+                );
+
+            } catch (error) {
+                console.error(error);
+
+                alert(
+                    "Ошибка удаления: " + error.message
+                );
+            }
+        };
+    });
         results.querySelectorAll("[data-edit]")
             .forEach(button => {
                 button.onclick = () =>
