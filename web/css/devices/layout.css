@@ -1,0 +1,115 @@
+html[data-layout="desktop"] body {
+    min-width: 1050px;
+}
+
+html[data-device="mobile"] .page {
+    width: calc(100% - 36px);
+    max-width: 620px;
+
+    padding: 24px 0 70px;
+}
+
+html[data-device="mobile"] .page-header {
+    margin-bottom: 38px;
+}
+
+html[data-device="mobile"] .main-menu {
+    padding: 76px 16px;
+}
+
+html[data-device="mobile"] .menu-title {
+    font-size: clamp(30px, 8vw, 46px);
+    letter-spacing: 0.1em;
+
+    line-height: 1.5;
+}
+
+html[data-device="mobile"] .menu-subtitle {
+    font-size: 0.9em;
+}
+
+html[data-device="mobile"] .menu-button {
+    font-size: 1.05em;
+    gap: 10px;
+    padding: 9px 4px;
+}
+
+html[data-device="mobile"] .menu-footer {
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+
+    font-size: 0.65em;
+}
+
+html[data-device="mobile"] .menu-emblem {
+    font-size: 36px;
+}
+
+html[data-device="mobile"] .writer-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+}
+
+html[data-device="mobile"] .writer-document {
+    width: 100%;
+}
+
+html[data-device="mobile"] .writer-sidebar {
+    position: static;
+
+    width: 100%;
+
+    order: -1;
+}
+
+html[data-device="mobile"] .person-portrait {
+    max-height: 450px;
+}
+
+html[data-device="mobile"] .writer-sidebar .person-portrait {
+    width: min(100%, 350px);
+    margin: auto;
+}
+
+html[data-device="mobile"] .template-groups,
+html[data-device="mobile"] .theme-grid,
+html[data-device="mobile"] .setting-row {
+    grid-template-columns: 1fr;
+}
+
+html[data-device="mobile"] .archive-grid {
+    grid-template-columns: 1fr;
+}
+
+html[data-device="mobile"] .setting-row {
+    gap: 12px;
+}
+
+html[data-device="mobile"] .button {
+    padding: 12px 18px;
+    font-size: 0.9em;
+}
+
+html[data-device="mobile"] .writer-section-header {
+    flex-wrap: wrap;
+}
+
+html[data-device="mobile"] .page-title {
+    font-size: 30px;
+}
+
+html[data-device="mobile"] .panel {
+    padding: 22px;
+}
+
+html[data-device="mobile"] .notifications {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+}
+
+html[data-device="mobile"] .menu-navigation {
+    gap: clamp(16px, var(--spacing), 40px);
+}

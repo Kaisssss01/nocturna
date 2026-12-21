@@ -1,0 +1,165 @@
+.archive-toolbar {
+    display: flex;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 24px;
+
+    margin: 0 auto 48px;
+}
+
+.archive-toolbar input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.archive-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+
+    gap: calc(var(--spacing) + 12px);
+}
+
+.person-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: color-mix(
+        in srgb,
+        var(--surface) 82%,
+        transparent
+    );
+
+    border: 1px solid var(--line);
+
+    transition:
+        transform 300ms,
+        box-shadow 300ms,
+        border-color 300ms;
+}
+
+.person-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 12px 35px #0003;
+
+    border-color: var(--accent);
+}
+
+.person-portrait {
+    display: grid;
+    place-items: center;
+
+    aspect-ratio: 4 / 5;
+
+    background: linear-gradient(
+        150deg,
+        var(--surface-soft),
+        var(--bg)
+    );
+
+    color: var(--line);
+
+    font-size: 64px;
+
+    overflow: hidden;
+}
+
+.person-portrait img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.person-card-content {
+    padding: 24px;
+
+    overflow-wrap: anywhere;
+}
+
+.person-card-content h2 {
+    font-size: 1.28em;
+    margin-bottom: 10px;
+}
+
+.person-card-content .muted {
+    margin: 8px 0;
+}
+
+.person-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: auto;
+
+    padding: 0 24px 24px;
+}
+
+.person-card-actions button {
+    padding: 5px 0;
+    font-size: 0.9em;
+}
+
+.template-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: calc(var(--spacing) + 14px);
+
+    margin: 50px 0;
+}
+
+.template-group {
+    align-self: start;
+}
+
+.template-group h2 {
+    font-size: 1.4em;
+    margin-bottom: 24px;
+}
+
+.template-option {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 10px 0;
+
+    cursor: pointer;
+}
+
+.template-option:hover {
+    color: var(--bright);
+}
+
+.create-basics {
+    max-width: 850px;
+    margin: 0 auto 55px;
+
+    display: grid;
+    gap: 24px;
+}
+
+.revision {
+    padding: 26px 0 26px 30px;
+
+    border-left: 1px solid var(--line);
+}
+
+.revision h3 {
+    margin-bottom: 8px;
+}
+
+.revision .button {
+    margin-top: 16px;
+}

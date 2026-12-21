@@ -1,0 +1,139 @@
+# Build
+/build/
+
+# Generated WebAssembly files
+/web/wasm/*
+
+# C++ artifacts
+*.o
+*.a
+*.so
+*.exe
+*.out
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
+# IDE
+.idea/
+.vscode/
+.cache/
+.clangd/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# Local environment
+.env
+.env.local
+
+# Private user data
+userdata/
+backups/
+
+/storage/
+/backend/config/local.json
+
+# ==========================================
+# ARCHIVE OF PERSONALITIES
+# ==========================================
+
+# Build directories
+/build/
+/dist/
+/out/
+/cmake-build-*/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+
+# C++ compiled files
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.out
+*.lib
+*.pdb
+
+# Generated WebAssembly
+/web/wasm/*.wasm
+/web/wasm/*.js
+/web/wasm/*.map
+
+# Editor
+.idea/
+.vscode/
+.cache/
+.clangd/
+*.swp
+*.swo
+*~
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+/logs/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local server configuration
+/backend/config/local.json
+/backend/config/config.json
+
+# Private user data
+/storage/
+/userdata/
+/backups/
+/uploads/
+/private/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Temporary files
+*.tmp
+*.bak
+*.old
+/tmp/
+
+# Local GitHub configuration
+.gh/
+

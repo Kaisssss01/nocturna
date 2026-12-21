@@ -1,0 +1,150 @@
+:root,
+html[data-theme="library"] {
+    color-scheme: dark;
+
+    --bg: #100d0b;
+    --surface: #1c1612;
+    --surface-soft: #211b16;
+    --text: #d8ccB8;
+    --muted: #ac9980;
+
+    --accent: #c6a46c;
+    --bright: #e6ca95;
+    --line: #816139;
+    --glow: #ce985536;
+
+    --danger: #df8585;
+    --success: #97b894;
+
+    --scene:
+        radial-gradient(
+            ellipse at 50% 25%,
+            #60432650,
+            transparent 63%
+        ),
+        repeating-linear-gradient(
+            90deg,
+            #291b111c 0px,
+            #291b111c 70px,
+            #07050420 72px,
+            #07050420 76px
+        ),
+        linear-gradient(
+            120deg,
+            #130e0a,
+            #211710,
+            #0e0a08
+        );
+
+    --fog-color: #a9824d14;
+    --shade: #0000008c;
+}
+
+html[data-theme="cathedral"] {
+    color-scheme: dark;
+
+    --bg: #080c14;
+    --surface: #101723;
+    --surface-soft: #172131;
+    --text: #cfd8e6;
+    --muted: #8e9cb3;
+
+    --accent: #839cbf;
+    --bright: #bcd5f5;
+    --line: #425a7b;
+    --glow: #6f9edb36;
+
+    --danger: #df8585;
+    --success: #97b894;
+
+    --scene:
+        radial-gradient(
+            ellipse at 50% 0%,
+            #5374aa40,
+            transparent 62%
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 130px,
+            #0a101b45 140px,
+            #0a101b45 150px
+        ),
+        linear-gradient(
+            180deg,
+            #121f34,
+            #080c14 80%
+        );
+
+    --fog-color: #7dafe51c;
+    --shade: #00000085;
+}
+
+html[data-theme="book"] {
+    color-scheme: light;
+
+    --bg: #d5bf94;
+    --surface: #e6d3ad;
+    --surface-soft: #e0c99f;
+    --text: #362618;
+    --muted: #725638;
+
+    --accent: #704727;
+    --bright: #482b18;
+    --line: #9b784b;
+    --glow: #8f55242b;
+
+    --danger: #9a3131;
+    --success: #46632e;
+
+    --scene:
+        radial-gradient(
+            ellipse at 50% 38%,
+            #f3e1bf,
+            transparent 72%
+        ),
+        repeating-linear-gradient(
+            0deg,
+            #522f1010 0px,
+            transparent 1px,
+            transparent 4px
+        ),
+        linear-gradient(
+            90deg,
+            #bea375,
+            #e2cda4 30%,
+            #e2cda4 70%,
+            #bea375
+        );
+
+    --fog-color: #fff2cc26;
+    --shade: #70451d3b;
+}
+
+html[data-theme="minimal"] {
+    color-scheme: dark;
+
+    --bg: #080808;
+    --surface: #111111;
+    --surface-soft: #171717;
+    --text: #cecece;
+    --muted: #999999;
+
+    --accent: #a89776;
+    --bright: #e3d6b9;
+    --line: #494239;
+    --glow: #bda77724;
+
+    --danger: #de8585;
+    --success: #97b894;
+
+    --scene:
+        radial-gradient(
+            ellipse at center,
+            #171614,
+            #080808 75%
+        );
+
+    --fog-color: #ffffff05;
+    --shade: #00000066;
+}

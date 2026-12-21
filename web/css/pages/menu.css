@@ -1,0 +1,171 @@
+.main-menu {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 90px 32px;
+
+    text-align: center;
+
+    animation: page-enter 850ms ease;
+}
+
+.menu-emblem {
+    margin-bottom: 18px;
+
+    color: var(--accent);
+
+    font-size: 52px;
+
+    text-shadow: 0 0 45px var(--glow);
+
+    animation: emblem-glow 5s ease-in-out infinite alternate;
+}
+
+.menu-title {
+    font-size: clamp(38px, 5.4vw, 88px);
+    font-weight: 400;
+
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+
+    color: var(--bright);
+
+    text-shadow:
+        0 0 55px var(--glow);
+}
+
+.menu-subtitle {
+    margin-top: 22px;
+
+    color: var(--muted);
+
+    font-style: italic;
+    font-size: 1.05em;
+    letter-spacing: 0.08em;
+}
+
+.main-menu .divider {
+    width: min(520px, 80vw);
+    margin-top: 40px;
+    margin-bottom: 55px;
+}
+
+.menu-navigation {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: var(--spacing);
+}
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 22px;
+
+    padding: 7px 18px;
+
+    color: var(--text);
+
+    font-size: 1.24em;
+    font-family: var(--font-title);
+
+    letter-spacing: 0.055em;
+}
+
+.menu-button::before,
+.menu-button::after {
+    content: "◇";
+
+    color: var(--accent);
+
+    opacity: 0;
+
+    font-size: 0.65em;
+
+    transition:
+        opacity 300ms ease,
+        transform 300ms ease;
+}
+
+.menu-button::before {
+    transform: translateX(16px);
+}
+
+.menu-button::after {
+    transform: translateX(-16px);
+}
+
+.menu-button:not(:disabled):hover,
+.menu-button:not(:disabled):focus-visible {
+    color: var(--bright);
+
+    transform: scale(1.045);
+
+    text-shadow: 0 0 25px var(--glow);
+}
+
+.menu-button:not(:disabled):hover::before,
+.menu-button:not(:disabled):hover::after,
+.menu-button:focus-visible::before,
+.menu-button:focus-visible::after {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.menu-footer {
+    position: absolute;
+
+    bottom: 28px;
+    left: 48px;
+    right: 48px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    color: var(--muted);
+
+    font-size: 0.75em;
+
+    letter-spacing: 0.04em;
+}
+
+@keyframes emblem-glow {
+    from {
+        opacity: 0.72;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-4px);
+    }
+}
+
+html[data-theme="cathedral"] .menu-emblem {
+    font-size: 60px;
+}
+
+html[data-theme="book"] .menu-title {
+    text-shadow: none;
+}
+
+html[data-theme="minimal"] .menu-emblem {
+    font-size: 32px;
+}
+
+html[data-theme="minimal"] .menu-title {
+    letter-spacing: 0.18em;
+}

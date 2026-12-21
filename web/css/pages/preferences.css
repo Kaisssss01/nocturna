@@ -1,0 +1,137 @@
+.preferences {
+    max-width: 1120px;
+    margin: auto;
+}
+
+.settings-section {
+    margin-bottom: 72px;
+}
+
+.settings-section h2 {
+    margin-bottom: 30px;
+}
+
+.theme-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: var(--spacing);
+}
+
+.theme-card {
+    position: relative;
+
+    min-height: 175px;
+
+    padding: 30px;
+
+    border: 1px solid var(--line);
+
+    text-align: left;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    gap: 10px;
+}
+
+.theme-card:hover {
+    transform: translateY(-4px);
+}
+
+.theme-card.active {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+}
+
+.theme-card strong {
+    font-size: 1.15em;
+    font-weight: 400;
+}
+
+.theme-card small {
+    font-size: 0.76em;
+    opacity: 0.8;
+}
+
+.theme-card.library {
+    background: radial-gradient(
+        ellipse at top right,
+        #51371f,
+        #150e09
+    );
+
+    color: #e6ca95;
+}
+
+.theme-card.cathedral {
+    background: radial-gradient(
+        ellipse at top right,
+        #344d72,
+        #080c14
+    );
+
+    color: #bcd5f5;
+}
+
+.theme-card.book {
+    background: radial-gradient(
+        ellipse at center,
+        #f3e1bf,
+        #c6a579
+    );
+
+    color: #482b18;
+}
+
+.theme-card.minimal {
+    background: linear-gradient(
+        120deg,
+        #080808,
+        #191919
+    );
+
+    color: #e3d6b9;
+}
+
+.layout-buttons {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 18px;
+}
+
+.layout-buttons .active {
+    background: var(--glow);
+    border-color: var(--accent);
+    color: var(--bright);
+}
+
+.setting-row {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    align-items: center;
+    gap: 28px;
+
+    margin-bottom: 30px;
+}
+
+.setting-row label {
+    color: var(--text);
+}
+
+.setting-check {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    margin: 24px 0;
+
+    cursor: pointer;
+}
