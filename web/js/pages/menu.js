@@ -41,13 +41,25 @@ export async function renderMenu() {
                     Продолжить написание
                 </button>
 
+                 <button
+                    class="menu-button"
+                     data-go="cloud"
+                >
+                Список личностей
+                </button>
                 <button
                     class="menu-button"
                     data-go="library"
                 >
-                    Список личностей
+                     Мои записи
                 </button>
 
+                <button
+                    class="menu-button"
+                    data-go="account"
+                >
+                    Профиль автора
+                </button>
                 <button
                     class="menu-button"
                     data-go="create"
@@ -66,7 +78,7 @@ export async function renderMenu() {
 
             <footer class="menu-footer">
 
-                <span>v0.1.0 · Локальная версия</span>
+                <span>v0.2.0 · Архив Личностей</span>
 
                 <button data-go="about">
                     Об архиве

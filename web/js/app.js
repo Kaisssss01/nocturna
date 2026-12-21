@@ -1,4 +1,12 @@
 import {
+    renderAccount
+} from "./pages/account.js";
+
+import {
+    renderCloud,
+    renderPublished
+} from "./pages/cloud.js";
+import {
     app,
     pageHeader,
     notify
@@ -120,6 +128,17 @@ async function renderRoute() {
         window.scrollTo(0, 0);
 
         switch (page) {
+            case "account":
+                await renderAccount();
+            break;
+
+            case "cloud":
+                 await renderCloud(navigate);
+            break;
+
+            case "published":
+                 await renderPublished(navigate, id);
+             break;
             case "library":
                 await renderLibrary(navigate);
                 break;
@@ -179,6 +198,49 @@ app.addEventListener("click", event => {
 window.addEventListener("hashchange", renderRoute);
 
 async function start() {
+    if (
+    location.hash.includes("access_token=") ||
+    new URLSearchParams(location.search).has("code")
+) {
+    try {
+        const { getSupabase } = await import(
+            "./api/supabase.js"
+        );
+
+        const db = await getSupabase();
+
+        await db.auth.getSession();
+
+        history.replaceState(
+            null,
+            "",
+            location.pathname + "#account"
+        );
+    } catch (error) {
+        console.error(error);
+    }
+}if (
+    location.hash.includes("access_token=") ||
+    new URLSearchParams(location.search).has("code")
+) {
+    try {
+        const { getSupabase } = await import(
+            "./api/supabase.js"
+        );
+
+        const db = await getSupabase();
+
+        await db.auth.getSession();
+
+        history.replaceState(
+            null,
+            "",
+            location.pathname + "#account"
+        );
+    } catch (error) {
+        console.error(error);
+    }
+}
     applySettings();
     initializeParticles();
 

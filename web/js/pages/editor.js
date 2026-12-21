@@ -1,4 +1,7 @@
 import {
+    publishPersonality
+} from "../api/personalities.js";
+import {
     app,
     notify,
     portraitHTML,
@@ -169,12 +172,21 @@ export async function renderEditor(navigate, id) {
                                 Сохранить черновик
                             </button>
 
-                            <button
-                                class="button primary"
-                                id="create-revision"
+                           <button
+                               class="button"
+                                 id="create-revision"
+                                >
+                                     Локальная версия
+                                </button>
+
+                                <button
+                                 class="button primary"
+                                id="publish-person"
                             >
-                                Создать коммит
-                            </button>
+                                 ${person.cloudId
+                             ? "Опубликовать изменения"
+                            : "Опубликовать личность"}
+                        </button>
 
                         </div>
 
@@ -517,6 +529,92 @@ export async function renderEditor(navigate, id) {
     drawSections();
 
     const onVisibility = () => {
+        const publishButton =
+    document.getElementById("publish-person");
+
+publishButton.onclick = async () => {
+    if (!person.name.trim()) {
+        notify("Введите имя личности", "error");
+        return;
+    }
+
+    const message = prompt(
+        "Описание коммита:",
+        person.cloudId
+            ? "Обновление личности"
+            : "Первая публикация личности"
+    );
+
+    if (!message?.trim()) {
+        return;
+    }
+
+    if (message.trim().length > 500) {
+        notify(
+            "Описание не должно превышать 500 символов",
+            "error"
+        );
+
+        return;
+    }
+
+    const approved = confirm(
+        "Имя личности и все текстовые разделы станут " +
+        "публичными, включая историю версий. " +
+        "Не публикуйте личные данные. " +
+        "Портрет пока останется локальным. Продолжить?"
+    );
+
+    if (!approved) {
+        return;
+    }
+
+    publishButton.disabled = true;
+
+    const publishingVersion = editVersion;
+
+    try {
+        await persist();
+
+        publishButton.textContent = "Публикация…";
+
+        const result = await publishPersonality(
+            structuredClone(person),
+            message.trim()
+        );
+
+        person.cloudId = result.id;
+        person.cloudVersion = result.version;
+        person.cloudAuthorId = result.authorId;
+
+        person.author = result.nickname;
+
+        person.status = editVersion === publishingVersion
+            ? "saved"
+            : "draft";
+
+        await persist();
+
+        notify(
+            `Опубликовано! Версия №${result.version}`
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        notify(
+            error.message || "Ошибка публикации",
+            "error"
+        );
+
+    } finally {
+        publishButton.disabled = false;
+
+        publishButton.textContent = person.cloudId
+            ? "Опубликовать изменения"
+            : "Опубликовать личность";
+    }
+};
         if (document.visibilityState === "hidden") {
             persist().catch(() => {});
         }
